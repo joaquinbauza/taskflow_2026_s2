@@ -31,7 +31,7 @@ _Los 13 de peso restantes de las tareas (6,5 puntos del curso: Moodle 6, partici
 
 | Concepto | Nota | Observaciones |
 |---|---|---|
-| Nota del proyecto corregido (incluye Rúbrica C de Pact) | | |
+| Nota del proyecto corregido (incluye Rúbrica C de Pact) | 99,3 | Aporta 49,65 de los 50 puntos. Ver [Segunda ronda de corrección](#segunda-ronda-de-corrección-proyecto-corregido-2026-12-16). |
 
 ## Sugerencias de arreglo para el equipo (2026-11-17)
 
@@ -55,3 +55,44 @@ Notas en escala 0-100. Los "GitHub issues" son los tickets de la pestaña Issues
 
 ### Pendientes de entrega
 - Taller de refinamiento y Presentación.
+
+## Segunda ronda de corrección: proyecto corregido (2026-12-16)
+
+### Nota: 99,3 / 100, que aporta 49,65 de los 50 puntos del proyecto
+
+Aplicaron todo el feedback de la primera ronda y entregaron el Taller de refinamiento.
+
+Verificado sobre `origin/main` (`952ca58`):
+
+- Lint (ESLint 9) y `tsc` de server y client: pasan.
+- `npm test`: 283/284 (1 skip), igual con `TZ=UTC` y con `TZ=America/Montevideo`; con `SHOW_BUGS=1` fallan 43 con UTC y 45 con UTC-3 (BUG-03), como documentan.
+- `npm run test:coverage`: 96,76 % líneas y 86,34 % ramas, con `coverageThreshold` 70/40.
+- E2E Playwright: 36/36 con UTC-3; con el navegador en UTC, 33/36, porque los 3 `test.fail` de BUG-03 pasan (el bug solo aparece al oeste de UTC; CI fija Montevideo).
+- Pact: consumer 5/5 y provider 1/1, con casos de error 401 y 400, stateHandlers que crean sus datos y job en CI.
+- Tests de caracterización: 17/17 y 14 snapshots con `--ci`; `de67599` revirtió las constantes y `fe4d3f9` las vuelve a extraer, como dice `docs/smells.md`.
+- Postman con Newman sobre una base aparte: 4 de 15 aserciones fallan, todas por bugs reportados (BUG-01, 03, 12 y 19). `docs/bugs.md`: los 22 bugs tienen reproducibilidad y evidencia.
+- Script de seguridad: se reproducen la inyección SQL y el JWT forjado con el secreto por defecto (BUG-21).
+- CVSS 8,1, 9,1, 9,1 y 7,4: correctos al recalcularlos. ZAP: front 3 medias, 4 bajas y 2 informativas, API 1, 1 y 2; coincide con los JSON.
+- k6: con la seed grande y 20 VUs el p95 supera los 500 ms (3,87 s en otra máquina); los números de los documentos coinciden con sus evidencias.
+- Informe: 285 palabras y una tabla; las cifras coinciden con lo corrido (283, 36, 45 + 6, 96,76 / 86,34, 4 + 9 + 5 abiertos).
+- GitHub Actions: el último run de main (#21) en verde; la segunda ronda entró sin PR.
+
+| Componente | Ronda 1 | Ahora |
+|---|---|---|
+| Integration + cobertura + refactor | 92 | 100 |
+| Postman + Supertest | 90 | 100 |
+| ADR | 97 | 100 |
+| E2E + bugs | 100 | 100 |
+| Performance | 100 | 100 |
+| Seguridad + accesibilidad | 87 | 100 |
+| Pipeline | 100 | 100 |
+| Informe de una página | 85 | 100 |
+| Pact (Rúbrica C) | — | 95 |
+
+### Por qué no llega a 100
+
+- **Pact:** el consumer copia el `fetch` del front en vez de usar el cliente real (`client/src/lib/api.ts`).
+
+### Cómo se calcula la nota
+
+(100 × 10,6 + 100 × 5,3 + 100 × 5,3 + 100 × 10,6 + 100 × 5,3 + 100 × 5,3 + 100 × 10,6 + 100 × 12,8 + 95 × 10,6) ÷ 76,4 = **99,3**, sin extra; aporte: 99,3 × 50 ÷ 100 = **49,65**.
